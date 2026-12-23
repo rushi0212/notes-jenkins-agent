@@ -1,0 +1,43 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies & Build Outputs (applies to Frontend/ and Backend/)
+node_modules/
+dist/
+dist-ssr/
+build/
+*.local
+
+# Environment Variables & Secrets (catches .env in root, Frontend/, Backend/, DB/)
+.env
+.env.*
+!.env.example
+
+# Database Data & Local Storage (keeps DB/Dockerfiles and .sql init scripts)
+DB/data/
+DB/pgdata/
+DB/mysql/
+*.sqlite
+*.sqlite3
+*.db
+
+# Editor & OS Files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Caution: You had *.txt here—keep only if you don't commit requirements.txt or notes
+*.txt
