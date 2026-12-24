@@ -50,12 +50,12 @@ pipeline {
 
     post {
         success {
-            sh 'echo "Docker Image Successfully pushed to DockerHub'
+            sh 'echo "Docker Image Successfully pushed to DockerHub"'
             build job: 'your-deploy-job-name', wait: false
         }
 
         failure {
-            sh 'echo "Failed to push image"'
+            sh 'echo "Pipeline Failed"'
         }
 
         always {
