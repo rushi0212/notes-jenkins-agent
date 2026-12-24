@@ -1,6 +1,6 @@
 pipeline {
     agent {
-        label 'your-node-label'
+        label 'deploy-agent'
     }
 
     stages {
@@ -13,16 +13,20 @@ pipeline {
 
         stage('Deploy Containers on Node') {
             steps {
-                withCredentials([file(credentialsId: 'backend-env-file', variable: 'BACKEND_ENV')]) {
+                withCredentials([
+                    file(credentialsId: 'frontend-env-file', variable: 'FRONTEND_ENV'),
+                    file(credentialsId: 'backend-env-file', variable: 'BACKEND_ENV'),
+                    file(credentialsId: 'db-env-file', variable: 'DB_ENV')
+                    ]) {
                     sh '''
-                        mkdir -p Backend Frontend
+                        mkdir -p Backend Frontend DB
                         cp "$BACKEND_ENV" ./Backend/.env
                         cp "$FRONTEND_ENV" ./Frontend/.env
+                        cp "$DB_ENV" ./DB/.env
 
                         docker compose pull
                         docker compose up -d --remove-orphans
 
-                        rm -f ./Backend/.env ./Frontend/.env
                         docker image prune -f
                     '''
                 }
@@ -32,7 +36,7 @@ pipeline {
 
     post {
         always {
-            sh 'rm -f ./Backend/.env ./Frontend/.env'
+            sh 'rm -f ./Frontend/.env ./Backend/.env ./DB/.env'
         }
     }
 }

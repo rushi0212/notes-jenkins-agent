@@ -1,5 +1,7 @@
 pipeline {
-    agent any
+    agent {
+        label 'build-agent'
+    }
 
     stages {
         stage('Fetch Code from GitHub') {
@@ -17,7 +19,7 @@ pipeline {
                     file(credentialsId: 'db-env-file', variable: 'DB_ENV')
                     ]) {
                     sh '''
-                        mkdir -p Frontend Backend
+                        mkdir -p Frontend Backend DB
                         cp "$FRONTEND_ENV" ./Frontend/.env
                         cp "$BACKEND_ENV" ./Backend/.env
                         cp "$DB_ENV" ./DB/.env
@@ -51,7 +53,8 @@ pipeline {
     post {
         success {
             sh 'echo "Docker Image Successfully pushed to DockerHub"'
-            // deploy job: 'your-deploy-job-name', wait: false
+            
+            build job: 'notes-deploy-pipeline', wait: false
         }
 
         failure {
