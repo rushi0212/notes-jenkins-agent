@@ -13,16 +13,18 @@ pipeline {
             steps {
                 withCredentials([
                     file(credentialsId: 'frontend-env-file', variable: 'FRONTEND_ENV'),
-                    file(credentialsId: 'backend-env-file', variable: 'BACKEND_ENV')
+                    file(credentialsId: 'backend-env-file', variable: 'BACKEND_ENV'),
+                    file(credentialsId: 'db-env-file', variable: 'DB_ENV')
                     ]) {
                     sh '''
                         mkdir -p Frontend Backend
                         cp "$FRONTEND_ENV" ./Frontend/.env
                         cp "$BACKEND_ENV" ./Backend/.env
+                        cp "$DB_ENV" ./DB/.env
 
                         docker compose build
 
-                        rm -f ./Frontend/.env ./Backend/.env
+                        rm -f ./Frontend/.env ./Backend/.env ./DB/.env
                     '''
                 }
             }
@@ -58,7 +60,7 @@ pipeline {
         }
 
         always {
-            sh 'rm -f ./Frontend/.env ./Backend/.env'
+            sh 'rm -f ./Frontend/.env ./Backend/.env ./DB/.env'
         }
     }
 }
