@@ -27,6 +27,7 @@ services:
 
   my-backend:
     build: ./Backend
+    image: rushi1501/backend-notes:latest
     container_name: my-backend
     restart: unless-stopped
     depends_on:
@@ -48,6 +49,7 @@ services:
 
   my-frontend:
     build: ./Frontend
+    image: rushi1501/frontend-notes:latest
     container_name: my-frontend
     restart: unless-stopped
     depends_on:
