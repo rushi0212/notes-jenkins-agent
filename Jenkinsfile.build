@@ -24,7 +24,6 @@ pipeline {
 
                         docker compose build
 
-                        rm -f ./Frontend/.env ./Backend/.env ./DB/.env
                     '''
                 }
             }
