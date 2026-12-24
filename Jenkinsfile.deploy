@@ -1,0 +1,38 @@
+pipeline {
+    agent {
+        label 'your-node-label'
+    }
+
+    stages {
+        stage('Fetch docker-compose.yml') {
+            steps {
+                git branch: 'main', 
+                url: 'https://github.com/rushi0212/notes-jenkins-agent.git'
+            }
+        }
+
+        stage('Deploy Containers on Node') {
+            steps {
+                withCredentials([file(credentialsId: 'backend-env-file', variable: 'BACKEND_ENV')]) {
+                    sh '''
+                        mkdir -p Backend Frontend
+                        cp "$BACKEND_ENV" ./Backend/.env
+                        cp "$FRONTEND_ENV" ./Frontend/.env
+
+                        docker compose pull
+                        docker compose up -d --remove-orphans
+
+                        rm -f ./Backend/.env ./Frontend/.env
+                        docker image prune -f
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'rm -f ./Backend/.env ./Frontend/.env'
+        }
+    }
+}

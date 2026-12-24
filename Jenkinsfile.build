@@ -1,0 +1,64 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Fetch Code from GitHub') {
+            steps {
+                git branch: 'main',
+                url: 'https://github.com/rushi0212/notes-jenkins-agent.git'
+            }
+        }
+
+        stage('Build Frontend & Backend Images') {
+            steps {
+                withCredentials([
+                    file(credentialsId: 'frontend-env-file', variable: 'FRONTEND_ENV'),
+                    file(credentialsId: 'backend-env-file', variable: 'BACKEND_ENV')
+                    ]) {
+                    sh '''
+                        mkdir -p Frontend Backend
+                        cp "$FRONTEND_ENV" ./Frontend/.env
+                        cp "$BACKEND_ENV" ./Backend/.env
+
+                        docker compose build
+
+                        rm -f ./Frontend/.env ./Backend/.env
+                    '''
+                }
+            }
+        }
+
+        stage('Push Images to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+
+                        docker compose push
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            sh 'echo "Docker Image Successfully pushed to DockerHub'
+            build job: 'your-deploy-job-name', wait: false
+        }
+
+        failure {
+            sh 'echo "Failed to push image"'
+        }
+
+        always {
+            sh 'rm -f ./Frontend/.env ./Backend/.env'
+        }
+    }
+}
